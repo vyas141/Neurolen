@@ -63,7 +63,7 @@ module.exports = async (req, res) => {
         lastErr = 'No answer';
       } catch (e) { lastErr = 'AI unreachable'; }
     }
-    if (!key) return res.status(502).json({ error: String(lastErr).slice(0, 200) });
+    return res.status(502).json({ error: String(lastErr).slice(0, 200) });
   }
   for (const model of MODELS()) {
     try {
