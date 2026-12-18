@@ -48,7 +48,7 @@ module.exports = async (req, res) => {
   if (gem) {
     const parts = [{ text: q || 'Explain this report in simple words.' }];
     if (image) parts.push({ inline_data: { mime_type: mime, data: image } });
-    for (const model of [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-2.5-flash-lite'].filter(Boolean)) {
+    for (const model of [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash'].filter(Boolean)) {
       try {
         const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
