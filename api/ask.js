@@ -1,6 +1,6 @@
 // Neurolen Neuro-Assistant — Vercel serverless function.
 // On Vercel it authenticates to the AI gateway automatically with the deployment's OIDC token (no key in the app).
-// Optional env vars: AI_GATEWAY_API_KEY (use a key instead of OIDC), AI_MODEL (model id).
+// Optional env vars: GEMINI_API_KEY (+ GEMINI_MODEL) to call Gemini directly; AI_GATEWAY_API_KEY / AI_MODEL for the gateway.
 const LANGS = { en: 'English', te: 'Telugu', kn: 'Kannada', hi: 'Hindi', ta: 'Tamil', ml: 'Malayalam', mr: 'Marathi', bn: 'Bengali', gu: 'Gujarati', pa: 'Punjabi', or: 'Odia', as: 'Assamese', ur: 'Urdu', ne: 'Nepali', kok: 'Konkani', mai: 'Maithili', sa: 'Sanskrit', doi: 'Dogri', sd: 'Sindhi' };
 const hits = new Map();
 const GATEWAY = 'https://ai-gateway.vercel.sh/v1/chat/completions';
@@ -20,13 +20,14 @@ Rules:
 module.exports = async (req, res) => {
   let body0 = null;
   res.setHeader('Cache-Control', 'no-store');
-  const hasKey = !!(process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN);
+  const gem = process.env.GEMINI_API_KEY || process.env.AI_API_KEY;
+  const hasKey = !!(gem || process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN);
   if (req.method === 'GET') {
     if (!(req.query && req.query.ping)) return res.status(200).json({ ok: true, ai: hasKey });
     body0 = { q: 'Reply with the single word OK.', lang: 'en' };
   } else if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   const key = process.env.AI_GATEWAY_API_KEY || req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN;
-  if (!key) return res.status(503).json({ error: 'AI not configured' });
+  if (!key && !gem) return res.status(503).json({ error: 'AI not configured' });
 
   const ip = String(req.headers['x-forwarded-for'] || 'x').split(',')[0].trim();
   const now = Date.now(), list = (hits.get(ip) || []).filter((t) => now - t < 60000);
@@ -44,6 +45,26 @@ module.exports = async (req, res) => {
   if (image) content.push({ type: 'image_url', image_url: { url: `data:${mime};base64,${image}` } });
 
   let lastErr = 'AI error';
+  if (gem) {
+    const parts = [{ text: q || 'Explain this report in simple words.' }];
+    if (image) parts.push({ inline_data: { mime_type: mime, data: image } });
+    for (const model of [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-2.5-flash-lite'].filter(Boolean)) {
+      try {
+        const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+          method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gem },
+          body: JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM(body.lang) }] }, contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.3, maxOutputTokens: 2500 } })
+        });
+        clearTimeout(tm);
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { lastErr = (j.error && j.error.message) || ('AI error ' + r.status); continue; }
+        const text = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map((x) => x.text || '').join('').trim();
+        if (text) return res.status(200).json({ text });
+        lastErr = 'No answer';
+      } catch (e) { lastErr = 'AI unreachable'; }
+    }
+    if (!key) return res.status(502).json({ error: String(lastErr).slice(0, 200) });
+  }
   for (const model of MODELS()) {
     try {
       const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
