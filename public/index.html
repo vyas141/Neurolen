@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neurolen</title>
+<meta name="claude:search" content="Neurolen is a neurology companion app with a live rotating 3D brain, emergency stroke and seizure tools, condition trackers, clinical scales, a cognitive gym and a pill scheduler. It has a dark neon cyan and violet look and keeps all data on the device with a PIN lock. Similar to a brain health tracker or neuro care app.">
+<meta name="theme-color" content="#04050F">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Bengali:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Sans+Oriya:wght@400;600&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#03040C;--card:rgba(255,255,255,.045);--line:rgba(148,163,255,.16);--ink:#E8ECFF;--mute:#A3ACD1;--cy:#22D3EE;--vi:#8B5CF6;--vi2:#A78BFA;--red:#FF3B5C;--amb:#FBBF24;--ok:#4ADE80;--f:'Inter','Noto Sans Telugu','Noto Sans Kannada','Noto Sans Devanagari','Noto Sans Bengali','Noto Sans Tamil','Noto Sans Malayalam','Noto Sans Gujarati','Noto Sans Gurmukhi','Noto Sans Oriya','Noto Naskh Arabic',system-ui,sans-serif;--h:'Space Grotesk','Noto Sans Telugu','Noto Sans Kannada','Noto Sans Devanagari','Noto Sans Bengali','Noto Sans Tamil','Noto Sans Malayalam','Noto Sans Gujarati','Noto Sans Gurmukhi','Noto Sans Oriya','Noto Naskh Arabic',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);overflow-x:clip}
+body{background:radial-gradient(120% 55% at 50% 0%,#0E1446 0%,#060820 45%,#03040C 100%) fixed}
+h1,h2,h3{font-family:var(--h);margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.mig{--cy:#B45309;--vi:#7C2D12;--vi2:#C2410C;--ink:#C9B9A6;--mute:#8C7B6A;--card:rgba(255,255,255,.025);--line:rgba(255,200,150,.08);background:#000}
+body.mig img.logo,body.mig canvas{filter:brightness(.45) sepia(.6)}
+@media print{body{background:#fff!important}body *{visibility:hidden}#rep,#rep *{visibility:visible}#rep{position:absolute;left:0;top:0;width:100%;margin:0;border:0}.nav{display:none}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 16px 110px;position:relative}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;margin:0 -16px;position:sticky;top:0;z-index:5;background:rgba(3,4,12,.94);backdrop-filter:blur(12px);border-bottom:1px solid rgba(148,163,255,.08)}
+.top .t{flex:1}.top .n{font-family:var(--h);font-weight:700;letter-spacing:.16em;font-size:19px}.top .s{font-size:12px;color:var(--mute)}
+img.logo{width:44px;height:44px;border-radius:50%;box-shadow:0 0 20px rgba(56,189,248,.5)}
+.ib{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.ib svg{width:20px;height:20px;stroke:var(--cy);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.btn{min-height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.btn.p{border:0;background:linear-gradient(90deg,#0891B2,#7C3AED);color:#fff;box-shadow:0 0 18px rgba(139,92,246,.4)}
+.btn.r{border:0;background:linear-gradient(160deg,#FF3B5C,#9F1239);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px}
+.chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px}
+.chip.on{border-color:var(--cy);background:linear-gradient(90deg,rgba(34,211,238,.22),rgba(139,92,246,.22));color:#fff;font-weight:600}
+.tile{border-radius:18px;border:1px solid var(--line);background:var(--card);padding:12px;text-align:left;min-height:88px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.tile b{font-size:14px}.tile small{color:var(--mute);font-size:12px}
+.dot{width:30px;height:30px;border-radius:10px}
+.mute{color:var(--mute)}.sm{font-size:13px}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);padding:10px 12px;font-size:16px}
+textarea{min-height:80px}
+input[type=range]{padding:0;accent-color:#8B5CF6}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:#8B5CF6}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;width:min(500px,calc(100% - 24px));height:66px;border-radius:24px;background:rgba(8,10,30,.9);border:1px solid rgba(139,92,246,.3);display:flex;justify-content:space-around;align-items:center;z-index:10;backdrop-filter:blur(10px)}
+.nav button{background:none;border:0;color:var(--mute);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:54px;min-height:50px;justify-content:center}
+.nav button.on{color:var(--cy)}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero{position:relative;border-radius:28px;border:1px solid rgba(99,102,241,.35);margin-top:6px;overflow:hidden;background:radial-gradient(60% 55% at 50% 45%,rgba(56,189,248,.2),rgba(139,92,246,.07) 55%,transparent 80%)}
+.hero canvas{display:block;width:100%;aspect-ratio:510/450;touch-action:none;cursor:grab}
+.hero .lab{position:absolute;top:12px;left:16px;font-size:11px;letter-spacing:.12em;color:#7DD3FC}
+.hero .live{position:absolute;top:10px;right:14px;font-size:12px;color:#86EFAC;display:flex;gap:6px;align-items:center}
+.hero .live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+.hero .cap{text-align:center;font-size:12px;color:#7DD3FC;margin-top:-18px;min-height:20px;padding:0 10px}
+.hero .ctl{display:flex;gap:8px;padding:10px}
+.hero .ctl .btn{flex:1}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.li .g{flex:1}
+.bar{height:10px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--vi))}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#0A0D24;border:1px solid var(--line);border-radius:24px 24px 0 0;width:min(520px,100%);max-height:88vh;overflow:auto;padding:18px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#111637;border:1px solid var(--cy);padding:10px 16px;border-radius:14px;z-index:40;font-size:14px}
+.warn{border-color:rgba(255,59,92,.45);background:rgba(255,59,92,.08)}
+.alert{padding:12px;border-radius:14px;background:rgba(255,59,92,.14);border:1px solid rgba(255,59,92,.5);color:#FFE4E6;font-size:14px;margin-top:10px}
+.big{font-family:var(--h);font-weight:700}
+.pin{display:grid;grid-template-columns:repeat(3,72px);gap:14px;justify-content:center;margin-top:24px}
+.pin button{height:72px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:24px;font-family:var(--h)}
+.pd{display:flex;gap:14px;justify-content:center;margin-top:20px}.pd i{width:14px;height:14px;border-radius:50%;border:2px solid var(--cy)}.pd i.f{background:var(--cy)}
+ol,ul{padding-left:20px;margin:8px 0}li{margin:4px 0}
+.chart{display:flex;align-items:flex-end;gap:3px;height:120px;margin-top:10px}
+.chart i{flex:1;background:linear-gradient(var(--vi),var(--cy));border-radius:4px 4px 0 0;min-height:2px}
+.stage{min-height:220px;display:grid;place-items:center;text-align:center;border-radius:18px;background:rgba(0,0,0,.35);border:1px solid var(--line);margin-top:12px;padding:16px}
+.sec{margin-top:22px}.sec>h2{font-size:17px;margin-bottom:6px}
+.hdr{display:flex;align-items:center;gap:10px;margin-top:8px}.hdr h1{font-size:24px;flex:1}
+.scroll{overflow-x:auto}
+</style>
+<div id="app"><div style="padding:60px 0;text-align:center"><img src="logo.png" alt="Neurolen" width="120" height="120" style="border-radius:50%"><p class="mute">Loading Neurolen…</p></div></div>
+<nav class="nav" id="nav" aria-label="Main"></nav>
+<div id="layer"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="brain.js"></script>
+<script src="data.js"></script>
+<script src="data3.js"></script>
+<script src="p4syn.js"></script>
+<script src="p4data.js"></script>
+<script src="p4tr.js"></script>
+<script src="p5tests.js"></script>
+<script src="p5drugs.js"></script>
+<script src="i18n.js"></script>
+<script src="lang.js"></script>
+<script src="app.js"></script>
+<script src="p4.js"></script>
+<script src="p5.js"></script>
+<script src="p6.js"></script>
+<script src="p56tr.js"></script>
+<script src="whoami.js"></script>
+<script src="icons.js"></script>
+<script src="shell.js"></script>
+<script>try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
+</body>
+</html>
